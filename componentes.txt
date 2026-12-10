@@ -1,0 +1,15 @@
+R001 Resistencia Resistencia_100ohm 100 5 0.25 20
+R002 Resistencia Resistencia_1kohm 1000 5 0.5 15
+R003 Resistencia Resistencia_10kohm 10000 1 0.25 12
+C001 Condensador Condensador_100uF 100 10 5 8
+C002 Condensador Condensador_10uF 10 10 2 10
+D001 Diodo Diodo_1N4007 0.7 5 1 30
+L001 Inductor Bobina_10mH 10 10 3 4
+F001 Fusible Fusible_2A 2 5 250 10
+LED01 LED LED_rojo_5mm 2 5 0.1 25
+T001 Transistor Transistor_BC547 0.7 10 0.5 7
+MT10A Magnetotermico Magnetotermico_10A 10 5 2300 5
+MT16A Magnetotermico Magnetotermico_16A 16 5 3680 5
+MT25A Magnetotermico Magnetotermico_25A 25 5 5750 3
+S001 Sensor Sensor_temperatura 5 2 1 6
+R004 Resistencia Resistencia_47ohm 47 5 0.25 18

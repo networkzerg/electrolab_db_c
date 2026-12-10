@@ -1,0 +1,12 @@
+1 Calefactor 1800 2 MT10A
+2 Tostadora 1200 0.5 MT10A
+3 Router 18 24 MT10A
+4 Lavadora 2000 1 MT16A
+5 Lavavajillas 1800 1.5 MT16A
+6 Microondas 1200 0.3 MT16A
+7 Ordenador 450 8 MT16A
+8 Horno 3000 1 MT25A
+9 Vitroceramica 4500 1.5 MT25A
+10 Aire_acondicionado 2200 6 MT25A
+11 Secadora 2500 1 MT25A
+12 Bomba_agua 900 2 MT25A

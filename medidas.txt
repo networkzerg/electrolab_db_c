@@ -1,0 +1,15 @@
+1 R001 0 10 0.1 Banco_DC
+2 R001 5 5 0.05 Banco_DC
+3 R002 0 5 0.005 Fuente_DC
+4 R002 10 10 0.01 Fuente_DC
+5 C001 0 5 0.02 Filtro_DC
+6 C001 1 5 0.03 Filtro_DC
+7 D001 0 0.7 0.01 Rectificador
+8 LED01 0 2 0.015 Indicador
+9 T001 0 5 0.02 Control_DC
+10 F001 2 12 0.5 Proteccion_DC
+11 MT10A 0 230 8 Red_AC
+12 MT16A 0 230 12 Red_AC
+13 MT25A 0 230 20 Red_AC
+14 L001 0 12 0.2 Filtro_DC
+15 R004 0 3 0.064 Banco_DC
