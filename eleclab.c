@@ -23,6 +23,9 @@ void auditarComponente(Componente c[MAX], int nc, Medida m[MAX], int nm);
 int altaMedida(Componente c[MAX], int nc, Medida m[MAX], int nm);
 void ordenarComponentes(Componente c[MAX], int n);
 void menu(Componente c[MAX], int nc, Medida m[MAX], int *nm);
+float equivalenteRes(float r[MAX], int n, int tipo);
+float leerGrupoTh(Componente c[MAX], int nc, char nombre[]);
+void theveninCircuito(Componente c[MAX], int nc);
 
 int cargarComponentes(Componente c[MAX])
 {
@@ -177,18 +180,117 @@ void ordenarComponentes(Componente c[MAX], int n)
     for (i = 0; i < n; i++) printf("%s %s %d\n", copia[i].codigo, copia[i].nombre, copia[i].stock);
 }
 
+/* ARITMETICA PARA CALCULAR LA RESISTENCIA EQUIVALENTE */
+float equivalenteRes(float r[MAX], int n, int tipo)
+{
+    float res, inv;
+    int i;
+
+    if (tipo == 1) {
+        res = 0;
+        for (i = 0; i < n; i++) res += r[i];
+    } else {
+        inv = 0;
+        for (i = 0; i < n; i++) inv += 1 / r[i];
+        res = 1 / inv;
+    }
+    return res;
+}
+
+float leerGrupoTh(Componente c[MAX], int nc, char nombre[])
+{
+    float r[MAX], eq;
+    char codigo[20];
+    int n, tipo, i, idx;
+
+    printf("\n--- %s ---\n", nombre);
+    do {
+        printf("Numero de resistencias (1-%d): ", MAX);
+        scanf("%d", &n);
+    } while (n < 1 || n > MAX);
+
+    for (i = 0; i < n; i++) {
+        do {
+            printf("Codigo de la resistencia %d: ", i + 1);
+            scanf("%19s", codigo);
+            idx = buscarPorCodigo(c, nc, codigo);
+            if (idx < 0) printf("No existe el componente\n");
+            else if (c[idx].valor_nom <= 0) {
+                printf("Ese componente no tiene un valor valido\n");
+                idx = -1;
+            }
+        } while (idx < 0);
+        r[i] = c[idx].valor_nom;
+        printf("%s = %.2f ohm\n", c[idx].nombre, c[idx].valor_nom);
+    }
+
+    tipo = 1;
+    if (n > 1) {
+        do {
+            printf("Conexion (1 = serie, 2 = paralelo): ");
+            scanf("%d", &tipo);
+        } while (tipo != 1 && tipo != 2);
+    }
+
+    eq = equivalenteRes(r, n, tipo);
+    printf("Equivalente de %s = %.4f ohm\n", nombre, eq);
+    return eq;
+}
+
+void theveninCircuito(Componente c[MAX], int nc)
+{
+    float Vs, R1eq, R2eq, Vth, Rth, RL, I;
+    int op;
+
+    if (nc == 0) {
+        printf("No hay componentes cargados\n");
+    } else {
+        printf("Tension de la fuente Vs (V): ");
+        scanf("%f", &Vs);
+        R1eq = leerGrupoTh(c, nc, "Grupo 1 (en serie con la fuente)");
+        R2eq = leerGrupoTh(c, nc, "Grupo 2 (entre los terminales a-b)");
+
+        Vth = Vs * R2eq / (R1eq + R2eq);
+        Rth = (R1eq * R2eq) / (R1eq + R2eq);
+
+        do {
+            printf("\n1 Vth, Rth e In\n2 Carga RL concreta\n3 Maxima transferencia\n0 Volver\n\n Opcion: ");
+            scanf("%d", &op);
+            if (op == 1)
+                printf("Vth = %.4f V, Rth = %.4f ohm, In = %.4f A\n",
+                       Vth, Rth, Vth / Rth);
+            else if (op == 2) {
+                printf("RL (ohm): ");
+                scanf("%f", &RL);
+                if (RL < 0)
+                    printf("La carga no puede ser negativa\n");
+                else {
+                    I = Vth / (Rth + RL);
+                    printf("RL = %.2f ohm -> I = %.4f A, V = %.4f V, P = %.4f W\n",
+                           RL, I, I * RL, I * I * RL);
+                }
+            } else if (op == 3)
+                printf("RL optima = %.4f ohm, Pmax = %.4f W\n",
+                       Rth, Vth * Vth / (4 * Rth));
+            else if (op != 0) printf("Opcion no valida\n");
+        } while (op != 0);
+    }
+}
+
+/* MENU PRINCIPAL */
 void menu(Componente c[MAX], int nc, Medida m[MAX], int *nm)
 {
     int op;
 
     do {
         printf("\nMenu de opciones de ElecTROLAb\n");
-        printf("\n1 Listar\n2 Auditar\n3 Alta medida\n4 Ordenar stock\n0 Salir \n\n Opcion: ");
+        printf("\n1 Listar\n2 Auditar\n3 Alta medida\n4 Ordenar stock\n5 Thevenin\n0 Salir \n\n Opcion: ");
         scanf("%d", &op);
         if (op == 1) listarTablas(c, nc, m, *nm);
         else if (op == 2) auditarComponente(c, nc, m, *nm);
         else if (op == 3) *nm = altaMedida(c, nc, m, *nm);
         else if (op == 4) ordenarComponentes(c, nc);
+        else if (op == 5) theveninCircuito(c, nc);
         else if (op != 0) printf("Opcion no valida\n");
     } while (op != 0);
 }

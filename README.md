@@ -17,8 +17,11 @@ flowchart TD
     Menu -->|Op 2| A["auditarComponente() --> Informe_CODIGO.txt"]
     Menu -->|Op 3| M["altaMedida() --> medidas.txt (append)"]
     Menu -->|Op 4| O["ordenarComponentes() (burbuja)"]
+    Menu -->|Op 5| T["theveninCircuito()"]
     A --> B["buscarPorCodigo()"]
     M --> B
+    T --> G["leerGrupoTh()"]
+    G --> R["equivalenteRes()"]
 ```
 
 ### Cabeceras y constantes utilizadas
@@ -89,9 +92,15 @@ Las dos tablas representan entidades del dominio relacionadas mediante un **camp
 ### `ordenarComponentes(Componente c[MAX], int n)` (Opción 4 — Ordenación burbuja)
 * **Funcionamiento**: Copia el array original `c` en un array auxiliar `copia[MAX]` para no alterar los datos originales en memoria, aplica el **método de la burbuja** en orden descendente por `stock` (`copia[j].stock < copia[j + 1].stock`) e imprime el resultado ordenado (`codigo`, `nombre`, `stock`).
 
+### `theveninCircuito(Componente c[MAX], int nc)` (Opción 5 — Equivalente de Thevenin)
+* **Selección de resistencias**: Solicita la tensión de la fuente y permite formar dos grupos con componentes del archivo `componentes.txt`. Para cada resistencia pide su código, busca el componente con `buscarPorCodigo` y utiliza su `valor_nom`; el valor debe ser mayor que cero.
+* **Resistencia equivalente**: Si un grupo tiene más de una resistencia, se puede indicar si están conectadas en serie o en paralelo. `equivalenteRes` suma los valores para serie y calcula el inverso de la suma de inversos para paralelo. El grupo 1 representa la resistencia en serie con la fuente (`R1eq`) y el grupo 2 la resistencia entre los terminales a-b (`R2eq`).
+* **Magnitudes de Thevenin**: Con el divisor de tensión calcula `Vth = Vs * R2eq / (R1eq + R2eq)` y `Rth = (R1eq * R2eq) / (R1eq + R2eq)`. El submenú permite mostrar `Vth`, `Rth` e `In = Vth / Rth`; calcular corriente, tensión y potencia para una carga `RL` no negativa; o mostrar la máxima transferencia de potencia, que ocurre cuando `RL = Rth`.
+* **Prueba manual**: Con una fuente de `10 V`, un grupo 1 de `100 ohm` en serie y un grupo 2 de `100 ohm`, se espera `Vth = 5 V`, `Rth = 50 ohm` e `In = 0.1 A`. Para `RL = 100 ohm`, la opción de carga debe mostrar aproximadamente `I = 0.0333 A`, `V = 3.3333 V` y `P = 0.1111 W`; la máxima transferencia da `RL = 50 ohm` y `Pmax = 0.125 W`.
+
 ### `menu(...)` y `main(void)`
 * `main(void)`: Cumple estrictamente la modularidad pedida: declara los arrays y contadores (`nc`, `nm`), llama a `cargarComponentes`, `cargarMedidas` y `menu`, y finaliza con `return 0`.
-* `menu(...)`: Bucle `do ... while (op != 0)` que presenta las opciones `1–4` y `0`, controla opciones no válidas y recibe `int *nm` por referencia para conservar en `main` el incremento de medidas producido en `altaMedida`.
+* `menu(...)`: Bucle `do ... while (op != 0)` que presenta las opciones `1–5` y `0`, controla opciones no válidas y recibe `int *nm` por referencia para conservar en `main` el incremento de medidas producido en `altaMedida`. La opción 5 llama a `theveninCircuito`.
 
 --
 
